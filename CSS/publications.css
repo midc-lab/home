@@ -814,3 +814,23 @@ body.dark-mode {
   background-position: 0 100%;
   padding-bottom: 5px;
 }
+.pub-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pub-journal {
+  font-family: var(--font-family-mono);
+  font-size: 0.8rem;
+  color: var(--accent-teal);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.dark-mode .pub-journal {
+  color: var(--dark-accent-color);
+}

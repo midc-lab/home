@@ -1307,3 +1307,43 @@ body.dark-mode {
   body.custom-cursor-ready,
   body.custom-cursor-ready * { cursor: auto !important; }
 }
+/* ============================================================
+   PhD grid — temporary 3-2 split until 6th member is added
+   ============================================================ */
+#about-container > .team-container:nth-of-type(3) {
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: center;
+}
+
+#about-container > .team-container:nth-of-type(3) .team-member {
+  width: 100%;
+  max-width: 320px;
+}
+
+/* Last 2 cards sit in the center of the 3-column grid */
+#about-container > .team-container:nth-of-type(3) .team-member:nth-child(4) {
+  grid-column: 1 / 2;
+  justify-self: end;
+}
+
+#about-container > .team-container:nth-of-type(3) .team-member:nth-child(5) {
+  grid-column: 2 / 3;
+  justify-self: start;
+}
+
+@media (max-width: 900px) {
+  #about-container > .team-container:nth-of-type(3) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #about-container > .team-container:nth-of-type(3) .team-member:nth-child(4),
+  #about-container > .team-container:nth-of-type(3) .team-member:nth-child(5) {
+    grid-column: auto;
+    justify-self: auto;
+  }
+}
+
+@media (max-width: 580px) {
+  #about-container > .team-container:nth-of-type(3) {
+    grid-template-columns: 1fr;
+  }
+}

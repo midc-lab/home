@@ -23,7 +23,9 @@ document.querySelectorAll('.faq-item').forEach((item, idx) => {
 
 document.querySelectorAll('a[href^="#"]').forEach(a => {
   a.addEventListener('click', e => {
-    const target = document.querySelector(a.getAttribute('href'));
+    const href = a.getAttribute('href');
+    if (href === '#') { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    const target = document.querySelector(href);
     if (target) {
       e.preventDefault();
       const header = document.querySelector('.header');
@@ -96,7 +98,6 @@ class SmartHeader {
         this.setupLogoInteraction();
         this.setupResizeHandler();
         this.setupNavigation();
-        this.setupMobileMenu();
     }
 
     setupScrollHandler() {
@@ -206,6 +207,7 @@ class SmartHeader {
             if (href.startsWith('#')) {
                 link.addEventListener('click', (e) => {
                     e.preventDefault();
+                    if (href === '#') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
                     const targetElement = document.querySelector(href);
                     if (targetElement) {
                         this.smoothScrollTo(targetElement);
@@ -263,108 +265,14 @@ class SmartHeader {
     }
 }
 
-class HeaderLoader {
-    constructor() {
-        this.componentPath = './components/header.html';
-        this.cssPath = './components/header.css';
-        this.pathConfig = {};
-    }
-
-    configurePaths() {
-        const currentPath = window.location.pathname.toLowerCase();
-        const isInSubfolder = currentPath.includes('/html/');
-
-        if (isInSubfolder) {
-            this.componentPath = '../components/header.html';
-            this.cssPath = '../components/header.css';
-            this.pathConfig = {
-                NITA_LOGO_PATH: '../NITA_Logo.png',
-                MIDC_LOGO_PATH: '../MIDC_Logo.JPG',
-                HOME_PATH: '../index.html',
-                MEMBERS_PATH: './team_members.html',
-                PROJECTS_PATH: './projects.html',
-                PUBLICATIONS_PATH: './publications.html',
-                OPPORTUNITIES_PATH: '../index.html#recruitment',
-                CONTACT_PATH: '../index.html#contact_us'
-            };
-        } else {
-            this.componentPath = './components/header.html';
-            this.cssPath = './components/header.css';
-            this.pathConfig = {
-                NITA_LOGO_PATH: './NITA_Logo.png',
-                MIDC_LOGO_PATH: './MIDC_Logo.JPG',
-                HOME_PATH: './index.html',
-                MEMBERS_PATH: './HTML/team_members.html',
-                PROJECTS_PATH: './HTML/projects.html',
-                PUBLICATIONS_PATH: './HTML/publications.html',
-                OPPORTUNITIES_PATH: './index.html#recruitment',
-                CONTACT_PATH: './index.html#contact_us'
-            };
-        }
-    }
-
-    async loadHeader() {
-        try {
-            this.configurePaths();
-
-            const response = await fetch(this.componentPath);
-            if (!response.ok) {
-                throw new Error(`Failed to load header: ${response.status} ${response.statusText} (${this.componentPath})`);
-            }
-
-            let headerHTML = await response.text();
-
-            Object.entries(this.pathConfig).forEach(([key, value]) => {
-                headerHTML = headerHTML.split(`{{${key}}}`).join(value);
-            });
-
-            const headerPlaceholder = document.querySelector('#header-component');
-            if (headerPlaceholder) {
-                headerPlaceholder.innerHTML = headerHTML;
-            } else {
-                document.body.insertAdjacentHTML('afterbegin', headerHTML);
-            }
-
-            await this.loadCSS();
-            new SmartHeader();
-
-            return true;
-        } catch (error) {
-            console.error('[MIDC Header] Failed to load header component:', error);
-            return false;
-        }
-    }
-
-    async loadCSS() {
-        return new Promise((resolve, reject) => {
-            if (document.querySelector('link[href*="header.css"]')) {
-                resolve();
-                return;
-            }
-
-            const link = document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = this.cssPath;
-            link.onload = resolve;
-            link.onerror = () => reject(new Error(`Failed to load header CSS at ${this.cssPath}`));
-
-            document.head.appendChild(link);
-        });
-    }
-}
-
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        const headerLoader = new HeaderLoader();
-        headerLoader.loadHeader();
-    });
+    document.addEventListener('DOMContentLoaded', () => new SmartHeader());
 } else {
-    const headerLoader = new HeaderLoader();
-    headerLoader.loadHeader();
+    new SmartHeader();
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { SmartHeader, HeaderLoader };
+    module.exports = { SmartHeader };
 }
 (function () {
     'use strict';
